@@ -16,7 +16,7 @@ export type UserPassAuth = { username: string; password: string };
 
 export type KavenegarConfig = { provider: 'kavenegar'; lineNumber: string } & ApiKeyAuth;
 export type SmsIrConfig = { provider: 'smsir'; lineNumber: number } & ApiKeyAuth;
-export type FarazSmsConfig = { provider: 'farazsms'; lineNumber: string } & UserPassAuth;
+export type FarazSmsConfig = { provider: 'farazsms'; lineNumber: string } & ApiKeyAuth;
 export type GhasedakConfig = { provider: 'ghasedak'; lineNumber: string } & ApiKeyAuth;
 export type MeliPayamakConfig = { provider: 'melipayamak'; lineNumber: string } & UserPassAuth;
 export type IPPanelConfig = { provider: 'ippanel'; lineNumber: string } & UserPassAuth;

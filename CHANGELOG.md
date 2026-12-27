@@ -1,5 +1,22 @@
 # Changelog
 
+## 2.0.0 — 2026-12-27
+
+### Breaking changes
+
+- **FarazSMS** now uses FarazSMS's own API (`api.farazsms.com`) instead of `ippanel.com`, which is a different company. Its config takes `apiKey` in place of `username` and `password`. Get the key, line number and pattern codes from your FarazSMS panel. The old config throws `INVALID_PARAMS`.
+- **FarazSMS** bulk sends return the same `messageId` for every recipient, because the API gives one id per send. `getStatus` answers for all of them together.
+
+### Features
+
+- **FarazSMS** `send` now honours `sendAt`. v1 ignored it and sent right away.
+
+### Fixes
+
+- **FarazSMS** `getCredit` returns the balance in rial (the API answers in Toman).
+
+Other providers are unchanged.
+
 ## 1.0.0 — 2026-06-04
 
 ### Features

@@ -28,7 +28,7 @@ What this package is **not**: it is not a panel dashboard, not a reseller tool, 
 |---|---|---|---|
 | KavehNegar (کاوه‌نگار) | ✅ v1.0 | API Key | kavenegar.com |
 | SMS.ir | ✅ v1.0 | API Key | sms.ir |
-| FarazSMS (فراز اس‌ام‌اس) | ✅ v1.0 | Username + Password | farazsms.com |
+| FarazSMS (فراز اس‌ام‌اس) | ✅ v2.0 | API Key | farazsms.com |
 | Ghasedak (قاصدک) | ✅ v1.0 | API Key | ghasedak.me |
 | MeliPayamak (ملی پیامک) | 🔜 v1.x | Username + Password | melipayamak.com |
 | IPPanel | 🔜 v1.x | Username + Password | ippanel.com |
@@ -69,7 +69,7 @@ npm install @alikhangholi/iran-sms
 
 ### FarazSMS
 1. Go to [farazsms.com](https://farazsms.com) → sign up or log in
-2. Use your panel **username** and **password** directly — the same credentials you log in with
+2. Panel → **خدمات و وب‌سرویس** → **لیست کلیدهای دسترسی** → create a key and copy it
 3. Your line number is shown in your panel lines list
 
 ### Ghasedak
@@ -184,8 +184,7 @@ const sms = new IranSms({
 const sms = new IranSms({
   provider: {
     provider: 'farazsms',
-    username: 'your-panel-username',
-    password: 'your-panel-password',
+    apiKey: 'YOUR_API_KEY',
     lineNumber: '3000XXXXX',
   },
 });
@@ -194,8 +193,7 @@ const sms = new IranSms({
 | Field | Type | Required | Description |
 |---|---|---|---|
 | `provider` | `'farazsms'` | ✅ | Provider identifier |
-| `username` | `string` | ✅ | Your FarazSMS panel username |
-| `password` | `string` | ✅ | Your FarazSMS panel password |
+| `apiKey` | `string` | ✅ | API key from your FarazSMS panel |
 | `lineNumber` | `string` | ✅ | Your SMS line number |
 | `timeout` | `number` | ❌ | Request timeout ms, default 10000 |
 | `safe` | `boolean` | ❌ | Safe mode, default false |
@@ -348,7 +346,7 @@ await sms.sendPattern({
 });
 ```
 
-> **Provider note:** KavehNegar maps variables to `token`, `token2`, `token3` (first 3 values). SMS.ir maps them to named `parameters`. FarazSMS maps them to `input_data`. Ghasedak maps them to `param1`, `param2`, `param3`. The SDK handles all mapping internally — you always pass a plain `variables` object regardless of provider.
+> **Provider note:** KavehNegar maps variables to `token`, `token2`, `token3` (first 3 values). SMS.ir maps them to named `parameters`. FarazSMS sends them as `attributes`. Ghasedak maps them to `param1`, `param2`, `param3`. The SDK handles all mapping internally — you always pass a plain `variables` object regardless of provider.
 
 ---
 
@@ -382,6 +380,8 @@ sms.getStatus(params: StatusParams): Promise<DeliveryResult>
 | `failed` | Delivery failed — invalid number, turned off, blocked, etc. |
 | `pending` | In queue or in transit — check again later |
 | `unknown` | Provider returned a status code the SDK does not recognize |
+
+> **FarazSMS bulk sends:** one id covers the whole send, so the status is for all recipients together. It is `delivered` only when everyone got the message, `pending` while anyone is waiting, and `failed` if anyone failed. The status of each recipient is in `rawResponse`.
 
 **Example:**
 ```ts
@@ -614,8 +614,7 @@ Go to **Settings → Environment Variables** in your n8n instance:
 | `KAVENEGAR_LINE` | KavehNegar line number |
 | `SMSIR_API_KEY` | SMS.ir API key |
 | `SMSIR_LINE` | SMS.ir line number (will be cast to number) |
-| `FARAZSMS_USERNAME` | FarazSMS panel username |
-| `FARAZSMS_PASSWORD` | FarazSMS panel password |
+| `FARAZSMS_API_KEY` | FarazSMS API key |
 | `FARAZSMS_LINE` | FarazSMS line number |
 | `GHASEDAK_API_KEY` | Ghasedak API key |
 | `GHASEDAK_LINE` | Ghasedak line number |
@@ -683,8 +682,7 @@ function buildSmsConfig(): IranSmsConfig {
     return {
       provider: {
         provider: 'farazsms',
-        username: process.env.FARAZSMS_USERNAME!,
-        password: process.env.FARAZSMS_PASSWORD!,
+        apiKey: process.env.FARAZSMS_API_KEY!,
         lineNumber: process.env.FARAZSMS_LINE!,
       },
     };
@@ -806,6 +804,10 @@ const config: KavenegarConfig = {
 ---
 
 ## 14. Changelog
+
+### v2.0.0 — 2026-12-27
+
+**FarazSMS only.** The provider moved from `ippanel.com` to FarazSMS's own API. Replace `username` and `password` with `apiKey`. Bulk sends share one `messageId`, `sendAt` now works, and `getCredit` answers in rial. Other providers are unchanged.
 
 ### v1.0.0 — 2026-06-04
 

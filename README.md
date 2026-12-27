@@ -13,7 +13,7 @@
 |---|---|---|---|
 | KavehNegar | ✅ v1.0 | API Key | `9121234567` |
 | SMS.ir | ✅ v1.0 | API Key | `9121234567` |
-| FarazSMS | ✅ v1.0 | Username + Password | `+989121234567` |
+| FarazSMS | ✅ v2.0 | API Key | `09121234567` |
 | Ghasedak | ✅ v1.0 | API Key | `9121234567` |
 | MeliPayamak | 🔜 v1.x | Username + Password | — |
 | IPPanel | 🔜 v1.x | Username + Password | — |
@@ -137,11 +137,14 @@ try {
 ```ts
 {
   provider: 'farazsms',
-  username: string,
-  password: string,
+  apiKey: string,       // from the FarazSMS panel: خدمات و وب‌سرویس › لیست کلیدهای دسترسی
   lineNumber: string,   // e.g. '3000XXXXX'
 }
 ```
+
+FarazSMS gives one id to a whole send. In a bulk send every `SendResult` has the same `messageId`, and `getStatus` answers for all its recipients together: `delivered` only when everyone got the message. The status of each recipient is in `rawResponse`.
+
+**Upgrading from v1:** replace `username` and `password` with `apiKey`. v1 sent FarazSMS requests to ippanel.com, which is a different company. v2 uses FarazSMS's own API, so use the line number, pattern codes and API key from your FarazSMS panel. Message ids from v1 can't be checked with v2.
 
 ### Ghasedak
 

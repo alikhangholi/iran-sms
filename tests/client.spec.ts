@@ -28,10 +28,7 @@ describe('IranSms — provider instantiation', () => {
   it.each([
     ['kavenegar', { provider: 'kavenegar' as const, apiKey: 'k', lineNumber: '100' }],
     ['smsir', { provider: 'smsir' as const, apiKey: 'k', lineNumber: 100 }],
-    [
-      'farazsms',
-      { provider: 'farazsms' as const, username: 'u', password: 'p', lineNumber: '100' },
-    ],
+    ['farazsms', { provider: 'farazsms' as const, apiKey: 'k', lineNumber: '100' }],
     ['ghasedak', { provider: 'ghasedak' as const, apiKey: 'k', lineNumber: '100' }],
   ])('instantiates %s and getProvider() returns correct name', (name, providerConfig) => {
     const sms = new IranSms({ provider: providerConfig });
