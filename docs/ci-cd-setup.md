@@ -22,42 +22,28 @@ Coverage reports are uploaded as artifacts (`coverage-node-<version>`) for each 
 
 ### `publish.yml` — npm Publish
 
-Triggers via `workflow_run` when **CI completes successfully** on a commit whose branch name starts with `v` (i.e., a version tag).
+Triggers when a version tag (`v*.*.*`) is pushed. It installs, builds, tests and runs `npm publish` on Node 24.
 
-**Why `workflow_run` instead of `push: tags` + a polling job?**  
-`workflow_run` is GitHub's native cross-workflow ordering primitive. It receives the CI conclusion directly — no API polling, no rate-limit risk, no flakiness. The only trade-off is that the publish job only fires when CI itself ran on the same SHA, which is exactly the guarantee we want.
+There is no npm token. npm trusts this workflow through OIDC and adds provenance by itself. The trust is set on npmjs.com → package **Settings** → **Trusted publishing**:
 
-#### Publish steps
-
-1. Checkout the exact SHA that CI passed on
-2. Setup Node 22 with npm registry auth
-3. `npm ci` → `npm run build` → `npm run test`
-4. `npm publish --access public --provenance` (generates npm provenance attestation via OIDC)
-
-#### Required secret
-
-| Secret | Where to get it |
+| Field | Value |
 |--------|----------------|
-| `NPM_TOKEN` | npmjs.org → Account Settings → Access Tokens → **Automation** token |
-
-Add it at: **GitHub repo → Settings → Secrets and variables → Actions → New repository secret**
+| Organization or user | `alikhangholi` |
+| Repository | `iran-sms` |
+| Workflow filename | `publish.yml` |
+| Allowed actions | `npm publish` |
 
 ---
 
 ## Release workflow
 
 ```bash
-# 1. Bump version (uses Changesets — see .changeset/)
-npx changeset
-npx changeset version
+# 1. Bump the version in package.json and add a CHANGELOG.md entry, then commit
+git push origin main
 
-# 2. Commit, push, then tag
-git add . && git commit -m "chore: release vX.Y.Z"
+# 2. When CI is green, tag the same version
 git tag vX.Y.Z
-git push origin main --tags
-
-# GitHub Actions takes it from here:
-#   push → CI runs → CI passes → publish.yml fires → npm publish
+git push origin vX.Y.Z
 ```
 
 ## Artifacts

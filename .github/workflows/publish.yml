@@ -1,5 +1,5 @@
-# REQUIRED: Set NPM_TOKEN in GitHub repo Settings → Secrets → Actions
-# NPM_TOKEN = Automation token from npmjs.org account settings
+# No npm token: npm trusts this workflow through OIDC (npmjs.com → package Settings → Trusted publishing).
+# npm knows this file by its name, so renaming it breaks publishing until npm is updated too.
 # Publish triggers on git tag push: git tag v1.0.x && git push origin v1.0.x
 name: Publish
 on:
@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
           registry-url: 'https://registry.npmjs.org'
       - name: Install dependencies via yarn
         run: yarn install --frozen-lockfile
@@ -26,6 +26,4 @@ jobs:
       - name: Test
         run: yarn jest
       - name: Publish to npm
-        run: npm publish --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish --access public
